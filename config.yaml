@@ -1,0 +1,117 @@
+# 太阳能电池光电转换效率优化配置文件
+
+# 数据配置
+data:
+  n_samples: 10000
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  random_seed: 42
+
+  # 材料参数范围
+  parameters:
+    band_gap:
+      min: 1.0
+      max: 4.0
+      unit: "eV"
+    carrier_mobility:
+      min: 0.1
+      max: 1000.0
+      unit: "cm²/V·s"
+    absorption_coefficient:
+      min: 1000.0
+      max: 1000000.0
+      unit: "cm⁻¹"
+    thickness:
+      min: 0.1
+      max: 10.0
+      unit: "μm"
+    doping_concentration:
+      min: 1e14
+      max: 1e20
+      unit: "cm⁻³"
+    electron_affinity:
+      min: 3.0
+      max: 5.0
+      unit: "eV"
+    dielectric_constant:
+      min: 5.0
+      max: 20.0
+      unit: ""
+    recombination_lifetime:
+      min: 1.0
+      max: 1000.0
+      unit: "ns"
+    surface_passivation:
+      min: 0.0
+      max: 1.0
+      unit: ""
+    optical_loss:
+      min: 0.0
+      max: 30.0
+      unit: "%"
+
+# 模型配置
+model:
+  type: "mlp"  # mlp, cnn, gnn, attention
+  input_dim: 10
+  hidden_dims: [128, 64, 32]
+  output_dim: 1
+  activation: "relu"
+  dropout: 0.2
+  batch_norm: true
+
+# 训练配置
+training:
+  batch_size: 32
+  epochs: 100
+  learning_rate: 0.001
+  optimizer: "adam"
+  loss_function: "mse"
+  early_stopping:
+    enabled: true
+    patience: 15
+    min_delta: 0.0001
+  scheduler:
+    enabled: true
+    type: "reduce_on_plateau"
+    factor: 0.5
+    patience: 10
+
+# 优化配置
+optimization:
+  method: "bayesian"  # bayesian, genetic, gradient
+  n_trials: 100
+  timeout: 3600  # seconds
+
+  # 贝叶斯优化
+  bayesian:
+    n_initial_points: 10
+    acquisition_function: "ei"  # ei, ucb, poi
+
+  # 遗传算法
+  genetic:
+    population_size: 50
+    n_generations: 100
+    mutation_rate: 0.1
+    crossover_rate: 0.8
+
+  # 梯度优化
+  gradient:
+    learning_rate: 0.01
+    n_iterations: 1000
+    momentum: 0.9
+
+# 可视化配置
+visualization:
+  plot_style: "seaborn"
+  figure_size: [10, 6]
+  dpi: 300
+  save_format: "png"
+
+# 输出配置
+output:
+  model_save_path: "models/saved"
+  log_path: "logs"
+  results_path: "results"
+  checkpoint_interval: 10
